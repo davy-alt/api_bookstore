@@ -257,3 +257,34 @@ export const atualizarLivro = async (request, response) => {
   }
 
 }
+
+export const deletarLivro = async (request, response) => {
+
+  const { id } = request.params;
+
+  if (!id) {
+    response.status(400).json({
+      erro: "Parâmetro ID incorreto",
+      mensagem: "O id não pode ser nulo",
+    });
+    return;
+  }
+
+  try {
+
+    const deletarLivro = await livroModel.destroy({
+      where: { id }
+    })
+
+    if (deletarLivro === 0) {
+      response.status(404).json({ mensagem: "Livro não encontrado" })
+      return
+    }
+
+    response.status(204).send()
+
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({ mensagem: " Erro interno ao deletar um livro" })
+  }
+}

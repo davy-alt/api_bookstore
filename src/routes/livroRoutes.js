@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { atualizarLivro, buscarLivro, cadastrarLivro, listarTodosLivros } from "../controllers/livroController.js";
+import { atualizarLivro, buscarLivro, cadastrarLivro, deletarLivro, listarTodosLivros } from "../controllers/livroController.js";
 
 const router = Router()
 
@@ -7,5 +7,6 @@ router.post("/", cadastrarLivro)
 router.get("/", listarTodosLivros)
 router.get("/:id", buscarLivro)
 router.put("/:id", atualizarLivro)
+router.delete("/:id", deletarLivro)
 
 export default router
