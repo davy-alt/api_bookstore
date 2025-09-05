@@ -62,3 +62,32 @@ export const cadastrarAutor = async (request, response) => {
       .json({ mensagem: "Erro interno do servidor ao cadastrar autor" });
   }
 };
+
+export const listarTodosAutores = async (request, response) => {
+  const page = parseInt(request.query.page) || 1;
+  const limit = parseInt(request.query.limit) || 10;
+  const offset = (page - 1) * limit;
+
+  try {
+    const autores = await autorModel.findAndCountAll({
+      offset,
+      limit,
+    });
+    console.log("Total: ", autores.count);
+    console.log("DAdos: ", autores.rows);
+
+    const totalPaginas = Math.ceil(autores.count / limit);
+    response.status(200).json({
+      totalAutores: autores.count,
+      totalPaginas,
+      paginaAtual: page,
+      autoresPorPagina: limit,
+      autores: autores.rows,
+    });
+  } catch (error) {
+    console.log(error);
+    response
+      .status(500)
+      .json({ mensagem: "Erro interno no servidor ao listar autores" });
+  }
+};
