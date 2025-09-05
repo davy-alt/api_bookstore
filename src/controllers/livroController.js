@@ -203,3 +203,57 @@ export const buscarLivro = async (request, response) => {
     response.status(500).json({ mensagem: "Erro interno ao buscar livro" })
   }
 }
+
+export const atualizarLivro = async (request, response) => {
+  const { id } = request.params;
+  const {
+    titulo,
+    isbn,
+    descricao,
+    ano_publicacao,
+    genero,
+    quantidade_total,
+    quantidade_disponivel,
+
+  } = request.body;
+
+  try {
+    const livroSelecionado = await livroModel.findOne({
+      where: { id },
+    });
+
+    if (!livroSelecionado) {
+      response.status(404).json({ mensagem: "Livro não encontrado" })
+      return
+    }
+
+    if (titulo !== undefined) {
+      livroSelecionado.titulo = titulo
+    }
+    if (isbn !== undefined) {
+      livroSelecionado.isbn = isbn
+    }
+    if (descricao !== undefined) {
+      livroSelecionado.descricao = descricao
+    }
+    if (ano_publicacao !== undefined) {
+      livroSelecionado.ano_publicacao = ano_publicacao
+    }
+    if (genero !== undefined) {
+      livroSelecionado.genero = genero
+    }
+    if (quantidade_total !== undefined) {
+      livroSelecionado.quantidade_total = quantidade_total
+    }
+    if (quantidade_disponivel !== undefined) {
+      livroSelecionado.quantidade_disponivel = quantidade_disponivel
+    }
+
+    await livroSelecionado.save()
+    response.status(200).json({ mensagem: "Livro atualizado com sucesso", livro })
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({ mensagem: "Erro interno ao atualizar um livro" })
+  }
+
+}
