@@ -1,33 +1,48 @@
-import express from "express"
-import cors from "cors"
-import { conn } from "./config/sequelize.js"
+import express from "express";
+import cors from "cors";
+import { conn } from "./config/sequelize.js";
+
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
 
 //Tabelas
 import "./models/associations.js";
 
 //Rotas
-import autorRoutes from "./routes/autorRoutes.js"
-import livroRoutes from "./routes/livroRoutes.js"
+import autorRoutes from "./routes/autorRoutes.js";
+import livroRoutes from "./routes/livroRoutes.js";
 
-const app = express()
+const app = express();
 
-app.use(cors({
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+app.use(
+  cors({
     origin: "*",
-    credentials: true
-}))
-app.use(express.json())
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true,
+  })
+);
+app.use(express.json());
+app.use(express.urlencoded({extended: true})) //Aceita envio de imagens
 
-app.use("/api/autores", autorRoutes)
-app.use("/api/livros", livroRoutes)
-
+//Qual pasta que vou armazenar
+app.use("/public", express.static(path.join(__dirname, "../public")))
 conn
-    .sync()
-    .then(() => console.log("Banco de dados conectado"))
-    .catch((error) => console.log(error))
+  .sync()
+  .then(() => {
+    console.log("Banco de dados conectado 😎");
+  })
+  .catch((error) => console.log(error));
 
-app.get("/", (req, res) => {
-    res.status(200).json({mensagem: "Olá, Mundo!"})
-})
+//Usando as rotas
+app.use("/api/autores", autorRoutes);
+app.use("/api/livros", livroRoutes);
+
+app.get("/", (request, response) => {
+  response.status(200).json({ mensagem: "Olá, Mundo" });
+});
 
 export default app;
