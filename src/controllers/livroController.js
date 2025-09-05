@@ -288,3 +288,31 @@ export const deletarLivro = async (request, response) => {
     response.status(500).json({ mensagem: " Erro interno ao deletar um livro" })
   }
 }
+
+export const cadastrarCapaLivro = async (req, res) => {
+  const { id } = req.params
+  const { filename, path } = req.file
+
+  if (!id) {
+    res.status(400).json({ mensagem: "O id é obrigatório" })
+    return
+  }
+
+  try {
+    const livro = await livroModel.findByPk(id)
+
+    if (!livro) {
+      res.status(404).json({ mensagem: "Livro não existe" })
+      return
+    }
+
+    livro.imagem_capa = filename
+    livro.imagem_url = path
+    
+    await livro.save()
+
+    res.status(200).json({mensagem: "Capa atualizada", livro})
+  } catch (error) {
+
+  }
+}
