@@ -177,3 +177,29 @@ export const listarTodosLivros = async (request, response) => {
     response.status(500).json({ mensagem: "Erro ao buscar livros" })
   }
 }
+
+export const buscarLivro = async (request, response) => {
+  const { id } = request.params;
+
+  if (!id) {
+    response.status(400).json({
+      erro: "Parâmetro ID incorreto",
+      mensagem: "O id não pode ser nulo",
+    });
+    return;
+  }
+
+  try {
+    const livro = await livroModel.findByPk(id);
+
+    if (!livro) {
+      response.status(200).json({ mensagem: "livro não existe" })
+      return
+    }
+
+    response.status(200).json(livro)
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({ mensagem: "Erro interno ao buscar livro" })
+  }
+}
