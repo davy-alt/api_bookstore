@@ -1,5 +1,11 @@
 import { autorModel, livroModel } from "../models/associations.js";
 
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
 export const cadastrarLivro = async (request, response) => {
   const {
     titulo,
@@ -314,5 +320,34 @@ export const cadastrarCapaLivro = async (req, res) => {
     res.status(200).json({mensagem: "Capa atualizada", livro})
   } catch (error) {
 
+  }
+}
+
+export const buscarImagemCapa = async (req, res) => {
+  const { filename } = req.params
+
+  if (!filename) {
+    res.status(400).json({ mensagem: "Parâmetro filename é obrigatório" })
+    return
+  }
+
+  try {
+    const livro = await livroModel.findOne({
+      where: {
+        imagem_capa: filename
+      }
+    })
+
+    if (!livro) {
+      res.status(404).json({ mensagem: "Livro não encontrado" })
+      return
+    }
+
+    const caminhoImagem = path.join(__dirname, "../../public/livro", filename)
+
+    res.status(200).sendFile(caminhoImagem)
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({mensagem: "Erro interno ao buscar capa do livro"})
   }
 }

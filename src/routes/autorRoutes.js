@@ -12,7 +12,7 @@ const router = Router()
 router.post("/", cadastrarAutor)
 router.get("/", listarTodosAutores)
 router.get("/:id", listarAutor)
-router.post("/:id", atualizarAutor)
+router.put("/:id", atualizarAutor)
 router.delete("/:id", deletarAutor)
 
 export default router
