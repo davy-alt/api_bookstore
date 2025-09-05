@@ -3,10 +3,11 @@ import cors from "cors"
 import { conn } from "./config/sequelize.js"
 
 //Tabelas
-import autorModel from "./models/autorModel.js"
+import "./models/associations.js";
 
 //Rotas
 import autorRoutes from "./routes/autorRoutes.js"
+import livroRoutes from "./routes/livroRoutes.js"
 
 const app = express()
 
@@ -16,7 +17,9 @@ app.use(cors({
     credentials: true
 }))
 app.use(express.json())
+
 app.use("/api/autores", autorRoutes)
+app.use("/api/livros", livroRoutes)
 
 conn
     .sync()
