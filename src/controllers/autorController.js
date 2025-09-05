@@ -117,3 +117,46 @@ export const listarAutor = async (request, response) => {
     response.status(500).json({ mensagem: "Erro interno ao buscar autor" });
   }
 };
+
+export const atualizarAutor = async (request, response) => {
+  const id = request.params.id;
+  const { nome, biografia, data_nascimento, nacionalidade } = request.body;
+
+  if (!id) {
+    response.status(400).json({
+      erro: "Parâmetro ID incorreto",
+      mensagem: "O id não pode ser nulo",
+    });
+    return;
+  }
+
+  try {
+    const autorSelecionado = await autorModel.findOne({
+      where: { id },
+    });
+
+    if(!autorSelecionado){
+      response.status(404).json({mensagem:"Autor não encontrado"})
+      return
+    }
+
+    if(nome !== undefined){
+      autorSelecionado.nome = nome
+    }
+    if(biografia !== undefined){
+      autorSelecionado.biografia = biografia
+    }
+    if(data_nascimento !== undefined){
+      autorSelecionado.data_nascimento = data_nascimento
+    }
+    if(nacionalidade !== undefined){
+      autorSelecionado.nacionalidade = nacionalidade
+    }
+
+    await autorSelecionado.save()
+    response.status(200).json({mensagem:"Autor atualizado com sucesso!"})
+  } catch (error) {
+    console.log(error)
+    response.stataus(500).json({mensagem:"Erro interno ao atualizar autor"})
+  }
+};
