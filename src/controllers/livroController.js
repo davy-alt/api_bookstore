@@ -121,3 +121,59 @@ export const cadastrarLivro = async (request, response) => {
     response.status(500).json({ mensagem: "Erro interno ao cadastrar livro" })
   }
 };
+
+export const listarTodosLivros = async (request, response) => {
+
+  const page = parseInt(request.query.page) || 1;
+  const limit = parseInt(request.query.limit) || 10;
+  const offset = (page - 1) * limit;
+
+  //limit : controla a quantidade de informação pro cliente
+  // offset: limita os elementos que serao mostrado nas paginas
+
+  try {
+
+    const livros = await livroModel.findAndCountAll({
+      include: {
+        model: autorModel,
+        through: { attributes: [] }
+      },
+      offset,
+      limit
+    })
+
+    console.log(livros.count)
+    console.log(livros.rows)
+
+    const livrosFormatados = livros.rows.map((livro) => {
+      return {
+        id: livro.id,
+        titulo: livro.id,
+        isbn: livro.isbn,
+        descricao: livro.descricao,
+        ano_publicacao: livro.ano_publicacao,
+        genero: livro.genero,
+        quantidade_total: livro.quantidade_total,
+        quantidade_disponivel: livro.quantidade_disponivel,
+        autor: livro.autores.map((autor) => ({
+          id: autor.id,
+          nome: autor.nome
+        }))
+      }
+    })
+    console.log(livros.count)
+    console.log(livros.rows)
+    //math.cell sempre arredonda pro maior numero, ex 2,5 = 3
+    const totalDePaginas = Math.ceil(livros.count / limit)
+    response.status(200).json({
+      totalLivros: livros.count,
+      totalpaginas: totalDePaginas,
+      paginaAtual: page,
+      livrosPorPagina: limit,
+      livros: livrosFormatados
+    })
+  } catch (error) {
+    console.log(error)
+    response.status(500).json({ mensagem: "Erro ao buscar livros" })
+  }
+}
