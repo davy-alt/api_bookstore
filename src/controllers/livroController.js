@@ -2,6 +2,7 @@ import { autorModel, livroModel } from "../models/associations.js";
 
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { existsSync, unlinkSync } from "node:fs"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -296,32 +297,35 @@ export const deletarLivro = async (request, response) => {
 }
 
 export const cadastrarCapaLivro = async (req, res) => {
-  const { id } = req.params
-  const { filename, path } = req.file
+  const { id } = req.params;
+  console.log(req.file)
+  const { filename, path } = req.file;
+
 
   if (!id) {
-    res.status(400).json({ mensagem: "O id é obrigatório" })
-    return
+    res.status(400).json({ mensagem: "O Id é obrigatório" });
+    return;
   }
 
   try {
-    const livro = await livroModel.findByPk(id)
+    const livro = await livroModel.findByPk(id);
 
     if (!livro) {
-      res.status(404).json({ mensagem: "Livro não existe" })
-      return
+      res.status(404).json({ mensagem: "Livro não existe" });
+      return;
     }
 
-    livro.imagem_capa = filename
-    livro.imagem_url = path
-    
-    await livro.save()
+    livro.imagem_capa = filename;
+    livro.imagem_url = path;
 
-    res.status(200).json({mensagem: "Capa atualizada", livro})
+    await livro.save();
+
+    res.status(200).json({ mensagem: "Capa cadastrada", livro });
   } catch (error) {
-
+    console.log(error);
+    res.status(500).json({ mensagem: "Erro interno ao cadastrar capa" });
   }
-}
+};
 
 export const buscarImagemCapa = async (req, res) => {
   const { filename } = req.params
@@ -349,5 +353,45 @@ export const buscarImagemCapa = async (req, res) => {
   } catch (error) {
     console.log(error)
     res.status(500).json({mensagem: "Erro interno ao buscar capa do livro"})
+  }
+}
+
+export const deletarImagemCapa = async (req, res) => {
+  const { id } = req.params
+
+  if(!id){
+    res.status(400).json({mensagem: "O ID é obrigatório"})
+    return
+  }
+
+  try {
+    const livro = await livroModel.findByPk(id)
+
+    if(!livro){
+      res.status(404).json({mensagem: "Livro não encontrado"})
+      return
+    }
+
+    if(livro.imagem_capa === "fileName"){
+      res.status(500).json({mensagem: "Esse livro não possui capa"})
+      return
+    }
+
+    const caminhoImagem = path.join(__dirname, "../../public/livro", livro.imagem_capa)
+
+    if(existsSync(caminhoImagem)){
+      unlinkSync(caminhoImagem)
+    }
+
+    livro.imagem_capa = "filename"
+    livro.imagem_url = "caminhoDaImagem"
+
+    await livro.save()
+
+    res.status(200).json({mensagem: "Capa do livro removida"})
+
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({mensagem: "Erro interno ao deletar capa do livro"})
   }
 }

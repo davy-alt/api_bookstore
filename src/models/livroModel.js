@@ -39,7 +39,7 @@ const livroModel = conn.define(
     },
     imagem_capa: {
         type: DataTypes.STRING,
-        defaultValue: "fileName.png"
+        defaultValue: "fileName"
     },
     imagem_url: {
         type: DataTypes.STRING,

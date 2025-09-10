@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { atualizarLivro, buscarLivro, cadastrarLivro, deletarLivro, listarTodosLivros, cadastrarCapaLivro, buscarImagemCapa } from "../controllers/livroController.js";
+import { atualizarLivro, buscarLivro, cadastrarLivro, deletarLivro, listarTodosLivros, cadastrarCapaLivro, buscarImagemCapa, deletarImagemCapa } from "../controllers/livroController.js";
 
 import { imageUpload } from "../middleware/imageUpload.js"
 
@@ -14,5 +14,6 @@ router.delete("/:id", deletarLivro)
 //Rotas para capa
 router.post("/:id/imagem", imageUpload.single("imagem"), cadastrarCapaLivro)
 router.get("/upload/livros/:filename", buscarImagemCapa)
+router.delete("/:id/imagem", deletarImagemCapa)
 
 export default router
