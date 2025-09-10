@@ -4,6 +4,8 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { existsSync, unlinkSync } from "node:fs"
 
+import { identificarDiretorioImagem } from "../helpers/localizacaoDeDiretorio.js";
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -298,10 +300,8 @@ export const deletarLivro = async (request, response) => {
 
 export const cadastrarCapaLivro = async (req, res) => {
   const { id } = req.params;
-  console.log(req.file)
-  const { filename, path } = req.file;
-
-
+  const { filename, path: caminho } = req.file;
+  
   if (!id) {
     res.status(400).json({ mensagem: "O Id é obrigatório" });
     return;
@@ -315,8 +315,16 @@ export const cadastrarCapaLivro = async (req, res) => {
       return;
     }
 
+    const caminhoImagem = identificarDiretorioImagem(livro.imagem_capa)
+
+    console.log(caminhoImagem)
+    
+    if(livro.imagem_capa !== "fileName"){
+      unlinkSync(caminhoImagem)
+    }
+
     livro.imagem_capa = filename;
-    livro.imagem_url = path;
+    livro.imagem_url = caminho;
 
     await livro.save();
 
@@ -373,20 +381,26 @@ export const deletarImagemCapa = async (req, res) => {
     }
 
     if(livro.imagem_capa === "fileName"){
-      res.status(500).json({mensagem: "Esse livro não possui capa"})
+      res.status(400).json({mensagem: "Esse livro não possui capa"})
       return
     }
 
-    const caminhoImagem = path.join(__dirname, "../../public/livro", livro.imagem_capa)
+    const caminhoImagem = identificarDiretorioImagem(livro.imagem_capa)
 
     if(existsSync(caminhoImagem)){
       unlinkSync(caminhoImagem)
+    }
+
+    if(!existsSync(caminhoImagem)){
+      res.status(404).json({mensagem: "Esse livro não possui uma capa"})
     }
 
     livro.imagem_capa = "filename"
     livro.imagem_url = "caminhoDaImagem"
 
     await livro.save()
+
+    console.log(livro.imagem_capa)
 
     res.status(200).json({mensagem: "Capa do livro removida"})
 
