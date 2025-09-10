@@ -300,7 +300,7 @@ export const deletarLivro = async (request, response) => {
 
 export const cadastrarCapaLivro = async (req, res) => {
   const { id } = req.params;
-  const { filename, path: caminho } = req.file;
+  const { filename, path } = req.file;
   
   if (!id) {
     res.status(400).json({ mensagem: "O Id é obrigatório" });
@@ -317,14 +317,12 @@ export const cadastrarCapaLivro = async (req, res) => {
 
     const caminhoImagem = identificarDiretorioImagem(livro.imagem_capa)
 
-    console.log(caminhoImagem)
-    
     if(livro.imagem_capa !== "fileName"){
       unlinkSync(caminhoImagem)
     }
 
     livro.imagem_capa = filename;
-    livro.imagem_url = caminho;
+    livro.imagem_url = path;
 
     await livro.save();
 
