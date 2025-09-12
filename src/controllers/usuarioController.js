@@ -1,3 +1,4 @@
+import createUserToken from "../helpers/create-user-token.js"
 import { usuarioModel } from "../models/associations.js"
 import bcrypt from "bcryptjs"
 
@@ -44,6 +45,42 @@ export const criarUsuario = async (req, res) => {
     }
 }
 
-export const logarUsuario = async (req, res) => {}
+export const logarUsuario = async (req, res) => {
+    const { email, senha } = req.body
+
+    if(!email){
+        res.status(400).json({mensagem: "Email não pode ser nulo"})
+        return
+    }
+
+    if(!senha){
+        res.status(400).json({mensagem: "Senha não pode ser nulo"})
+        return
+    }
+
+    try {
+        const usuario = await usuarioModel.findOne({
+            where: {
+                email
+            }
+        })
+
+        if(!usuario){
+            res.status(404).json({mensagem: "E-mail não encontrado"})
+            return
+        }
+
+        const compararSenha = bcrypt.compareSync(senha, usuario.senha)
+        if(!compararSenha){
+            res.status(404).json({mensagem: "Senha incorreta"})
+            return
+        }
+
+        await createUserToken(usuario, req, res)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({mensagem: "Erro interno ao logar usuário"})
+    }
+}
 
 export const atualizarUsuario = async (req, res) => {}

@@ -4,5 +4,6 @@ import { criarUsuario, logarUsuario, atualizarUsuario } from "../controllers/usu
 const router = Router()
 
 router.post("/", criarUsuario)
+router.post("/login", logarUsuario)
 
 export default router;
